@@ -67,7 +67,12 @@ def check_word(word: str) -> str:
 
 
 def write_entry(word: str, output_dir: str) -> str:
-    """Write the word to entry.txt and return the file's path."""
+    """Write the word to entry.txt and return the file's path.
+
+    Reads the file back afterwards: if what landed on disk is not
+    exactly the word, the entry would fail the gate, so fail here
+    instead of leaving a bad file behind.
+    """
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
@@ -75,6 +80,12 @@ def write_entry(word: str, output_dir: str) -> str:
     # The grader collects outputs as another user, so the file must
     # be readable by everyone, not just its owner.
     os.chmod(path, 0o644)
+    with open(path, "r", encoding="utf-8") as handle:
+        written = handle.read()
+    if written != word:
+        raise ValueError(
+            f"read-back mismatch: wrote {word!r}, file holds {written!r}"
+        )
     return path
 
 
